@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard · Smart Lab Remote{% endblock %}
+{% block body %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand-row"><div class="brand-mark small-mark">SL</div><div><strong>Smart Lab</strong><small>REMOTE CONSOLE</small></div></div>
+    <div class="side-section-label">WORKSPACE</div>
+    <a class="side-link active" href="{{ url_for('admin.dashboard') }}"><span>▦</span> Overview</a>
+    <a class="side-link" href="#computers"><span>▣</span> Computers</a>
+    <a class="side-link" href="#activity"><span>◷</span> Activity log</a>
+    <div class="sidebar-bottom">
+      <div class="security-note"><span class="status-dot good"></span><div><b>Protected session</b><small>Admin access enabled</small></div></div>
+      <div class="user-row"><div class="avatar">{{ admin_username[:1]|upper }}</div><div class="user-label"><b>{{ admin_username }}</b><small>Administrator</small></div>
+        <form method="post" action="{{ url_for('admin.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="icon-button" title="Sign out" aria-label="Sign out">↗</button></form>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div><div class="eyebrow">COLLEGE COMPUTER LAB</div><h1>Overview</h1><p class="page-subtitle">Monitor the health and connection status of registered computers.</p></div>
+      <div class="topbar-actions"><span class="live-pill"><i></i> LIVE MONITORING</span><span class="updated-label" id="last-updated">Waiting for data…</span></div>
+    </header>
+
+    <section class="stats-grid" aria-label="Computer statistics">
+      <article class="stat-card"><div class="stat-head"><span>Total computers</span><span class="stat-icon blue">▣</span></div><strong id="stat-total">0</strong><small>Registered devices</small></article>
+      <article class="stat-card"><div class="stat-head"><span>Online</span><span class="stat-icon green">●</span></div><strong id="stat-online">0</strong><small>Reporting agents</small></article>
+      <article class="stat-card"><div class="stat-head"><span>Offline</span><span class="stat-icon red">○</span></div><strong id="stat-offline">0</strong><small>Need connection check</small></article>
+      <article class="stat-card"><div class="stat-head"><span>Active agents</span><span class="stat-icon violet">⌁</span></div><strong id="stat-active">0</strong><small>Recently reporting</small></article>
+    </section>
+
+    <section class="content-grid">
+      <div class="content-main">
+        <div class="section-heading" id="computers"><div><h2>Lab computers</h2><p>Live system information from enrolled devices</p></div>
+          <button class="btn btn-primary btn-sm" id="new-enrollment-btn">＋ Register a PC</button>
+        </div>
+        <div class="filter-row">
+          <div class="search-wrap"><span>⌕</span><input id="device-search" type="search" placeholder="Search computer name or IP…" aria-label="Search computers"></div>
+          <select id="status-filter" class="form-select filter-select" aria-label="Filter by status"><option value="all">All statuses</option><option value="online">Online</option><option value="offline">Offline</option></select>
+        </div>
+        <div class="device-grid" id="device-grid"><div class="empty-state">Loading registered computers…</div></div>
+      </div>
+      <aside class="right-rail">
+        <section class="panel-card">
+          <div class="panel-title"><div><h3>Resource overview</h3><p>Average across online PCs</p></div><span class="tiny-live">LIVE</span></div>
+          <div class="chart-wrap"><canvas id="resource-chart" aria-label="Average CPU RAM and disk usage chart"></canvas></div>
+          <div class="chart-legend"><span><i class="legend-dot cpu"></i>CPU</span><span><i class="legend-dot ram"></i>RAM</span><span><i class="legend-dot disk"></i>Disk</span></div>
+        </section>
+        <section class="panel-card" id="activity">
+          <div class="panel-title"><div><h3>Connection alerts</h3><p>Recent online/offline changes</p></div><span class="alert-count" id="alert-count">0</span></div>
+          <div id="notification-list" class="notification-list"><div class="empty-small">No connection alerts yet.</div></div>
+        </section>
+        <section class="panel-card">
+          <div class="panel-title"><div><h3>Admin activity</h3><p>Recent security and management events</p></div></div>
+          <div id="activity-list" class="notification-list"><div class="empty-small">Loading activity…</div></div>
+        </section>
+        <section class="help-card"><div class="help-icon">i</div><div><b>Monitoring privacy</b><p>Only approved system health metrics are collected. No screen, keyboard, browser or personal file activity is monitored.</p></div></section>
+      </aside>
+    </section>
+    <footer class="page-footer">Smart Lab Remote · Admin console <span>Build token-fix-v5 · Device status refreshes automatically</span></footer>
+  </main>
+</div>
+
+<div class="modal fade" id="enrollment-modal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content dark-modal">
+    <div class="modal-header"><div><h5 class="modal-title">Register a lab PC</h5><p class="modal-subtitle">Create a one-time enrollment token for an authorized computer.</p></div><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body"><label class="form-label" for="enrollment-label">Computer label</label><input id="enrollment-label" class="form-control dark-input" placeholder="Example: PC-01" maxlength="80"><div class="form-text text-light-emphasis mt-2">The token expires after 24 hours and can be used once.</div>
+      <div id="enrollment-result" class="token-result d-none"><label class="form-label">One-time enrollment token</label><div class="token-copy-row"><code id="enrollment-token"></code><button class="btn btn-outline-light btn-sm" id="copy-token-btn">Copy</button></div><small>Copy this token now. It cannot be retrieved later.</small></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline-light" data-bs-dismiss="modal">Close</button><button class="btn btn-primary" id="create-enrollment-btn">Generate token</button></div>
+  </div></div>
+</div>
+<div class="toast-container position-fixed bottom-0 end-0 p-3"><div id="app-toast" class="toast text-bg-dark" role="status"><div class="d-flex"><div class="toast-body" id="toast-message"></div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div></div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js', v='token-fix-v5') }}"></script>{% endblock %}

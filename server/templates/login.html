@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Admin Login · Smart Lab Remote{% endblock %}
+{% block body %}
+<main class="login-shell">
+  <section class="login-panel">
+    <div class="brand-mark">SL</div>
+    <p class="eyebrow">COLLEGE LAB MANAGEMENT</p>
+    <h1>Smart Lab <span>Remote</span></h1>
+    <p class="muted-copy">Sign in to monitor registered lab computers.</p>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}<div class="alert alert-{{ category }} py-2">{{ message }}</div>{% endfor %}
+    {% endwith %}
+    <form method="post" action="{{ url_for('admin.login') }}" class="login-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="username">Username</label>
+      <input id="username" name="username" class="form-control dark-input" autocomplete="username" required maxlength="80" autofocus>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" class="form-control dark-input" autocomplete="current-password" required maxlength="256">
+      <button class="btn btn-primary w-100 mt-3" type="submit">Sign in <span aria-hidden="true">→</span></button>
+    </form>
+    <div class="login-footnote">Authorized administrators only · Session protected</div>
+  </section>
+</main>
+{% endblock %}

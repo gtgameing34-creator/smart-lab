@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}{{ device['device_name'] }} · Smart Lab Remote{% endblock %}
+{% block body %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand-row"><div class="brand-mark small-mark">SL</div><div><strong>Smart Lab</strong><small>REMOTE CONSOLE</small></div></div>
+    <div class="side-section-label">WORKSPACE</div>
+    <a class="side-link" href="{{ url_for('admin.dashboard') }}"><span>▦</span> Overview</a>
+    <a class="side-link active" href="{{ url_for('admin.dashboard') }}#computers"><span>▣</span> Computers</a>
+    <div class="sidebar-bottom"><div class="security-note"><span class="status-dot good"></span><div><b>Protected session</b><small>Admin access enabled</small></div></div>
+      <div class="user-row"><div class="avatar">{{ admin_username[:1]|upper }}</div><div class="user-label"><b>{{ admin_username }}</b><small>Administrator</small></div><form method="post" action="{{ url_for('admin.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="icon-button" title="Sign out">↗</button></form></div>
+    </div>
+  </aside>
+  <main class="main-content">
+    <header class="topbar"><div><a class="back-link" href="{{ url_for('admin.dashboard') }}">← Back to overview</a><div class="eyebrow mt-3">DEVICE DETAILS</div><h1>{{ device['label'] or device['device_name'] }}</h1><p class="page-subtitle">{{ device['device_name'] }} · Registered {{ device['registered_at'] }}</p></div><div class="topbar-actions"><span class="live-pill"><i></i> DEVICE MONITORING</span></div></header>
+    <div id="device-detail-root" data-device-id="{{ device['id'] }}">
+      <div class="detail-summary stat-card"><div class="stat-head"><span>Current status</span><span class="stat-icon blue">▣</span></div><strong id="detail-status">{{ device['status']|title }}</strong><small id="detail-last-seen">Last seen: {{ device['last_seen_at'] or 'Never' }}</small></div>
+      <section class="detail-metrics-grid"><article class="metric-panel"><span>CPU usage</span><strong id="detail-cpu">—</strong><div class="metric-bar"><i id="bar-cpu"></i></div></article><article class="metric-panel"><span>RAM usage</span><strong id="detail-ram">—</strong><div class="metric-bar"><i id="bar-ram"></i></div></article><article class="metric-panel"><span>Disk usage</span><strong id="detail-disk">—</strong><div class="metric-bar"><i id="bar-disk"></i></div></article></section>
+      <section class="panel-card history-panel"><div class="panel-title"><div><h3>System history</h3><p>Recent heartbeat telemetry</p></div><span class="tiny-live">LATEST 120</span></div><div class="history-chart-wrap"><canvas id="history-chart" aria-label="System resource history chart"></canvas></div></section>
+      <section class="panel-card device-info-panel"><div class="panel-title"><div><h3>Device information</h3><p>Information reported by the agent</p></div></div><div class="info-grid"><div><small>IP address</small><b id="detail-ip">{{ device['ip_address'] or '—' }}</b></div><div><small>Operating system</small><b id="detail-os">{{ device['operating_system'] or '—' }}</b></div><div><small>Agent version</small><b id="detail-agent">{{ device['agent_version'] or '—' }}</b></div><div><small>Uptime</small><b id="detail-uptime">—</b></div></div></section>
+      <section class="panel-card management-panel"><div class="panel-title"><div><h3>Authorized management</h3><p>Actions are queued for the visible client Agent.</p></div></div><div class="management-actions"><button class="btn btn-outline-light" data-device-task="notification" data-device-id="{{ device['id'] }}">Send notification</button><button class="btn btn-outline-warning" data-device-task="restart" data-device-id="{{ device['id'] }}">Request restart</button><button class="btn btn-outline-danger" data-device-task="shutdown" data-device-id="{{ device['id'] }}">Request shutdown</button></div><p class="privacy-hint">Restart and shutdown requests must be confirmed by a person at the client computer before execution.</p></section>
+    </div>
+  </main>
+</div>
+<div class="toast-container position-fixed bottom-0 end-0 p-3"><div id="app-toast" class="toast text-bg-dark" role="status"><div class="d-flex"><div class="toast-body" id="toast-message"></div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div></div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/device_detail.js') }}"></script>{% endblock %}
