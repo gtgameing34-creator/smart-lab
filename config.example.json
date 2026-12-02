@@ -1,0 +1,8 @@
+{
+ "server_url": "https://rajanpothi.pythonanywhere.com",
+  "enrollment_token": "BaGN7WaD7P-VA-4tWxZAZBpi6uW-ZNFHBR6dFNj6pNg",
+  "agent_token": "",
+  "device_id": "",
+  "heartbeat_seconds": 10,
+  "ca_bundle": ""
+}

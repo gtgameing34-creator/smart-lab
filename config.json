@@ -1,0 +1,8 @@
+{
+  "server_url": "https://ADMIN-SERVER-HOSTNAME:5000",
+  "enrollment_token": "PASTE_ONE_TIME_TOKEN_FOR_THIS_PC",
+  "agent_token": "",
+  "device_id": "",
+  "heartbeat_seconds": 10,
+  "ca_bundle": ""
+}
